@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>StreamPulse</title>
+  <link rel="stylesheet" href="../shared/ui.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <img src="../icons/icon32.png" alt="" width="20" height="20">
+    <h1>StreamPulse</h1>
+    <span class="status" id="status"><i class="shape" data-l="neutral"></i><span id="statusText">Checking</span></span>
+  </header>
+  <p class="site" id="site">&nbsp;</p>
+
+  <section class="readings" id="readings" hidden>
+    <div class="tiles">
+      <div class="tile"><b class="num" id="vFps">–</b><span>fps <i class="shape" id="lFps"></i></span></div>
+      <div class="tile"><b class="num" id="vPing">–</b><span>ms ping <i class="shape" id="lPing"></i></span></div>
+      <div class="tile"><b class="num" id="vRate">–</b><span id="uRate">Mb/s</span></div>
+      <div class="tile"><b class="num" id="vLoss">–</b><span>% loss <i class="shape" id="lLoss"></i></span></div>
+    </div>
+    <dl class="facts">
+      <dt>Codec</dt><dd id="fCodec">–</dd>
+      <dt>Decoder</dt><dd id="fDecoder">–</dd>
+      <dt>Data used</dt><dd id="fData">–</dd>
+    </dl>
+    <div class="budget-block">
+      <div class="budget" id="budget" aria-hidden="true"></div>
+      <p class="budget-legend" id="budgetLegend"></p>
+    </div>
+    <ul class="findings" id="findings"></ul>
+  </section>
+
+  <section class="empty" id="empty">
+    <p id="emptyText">Start a game stream in this tab. Readings appear here and on the overlay.</p>
+  </section>
+
+  <section class="group" aria-label="Overlay">
+    <div class="row"><label for="hudOn">Overlay</label><input type="checkbox" class="switch" id="hudOn"></div>
+    <div class="seg" role="radiogroup" aria-label="Overlay detail">
+      <label><input type="radio" name="mode" value="mini"><span>Mini</span></label>
+      <label><input type="radio" name="mode" value="compact"><span>Compact</span></label>
+      <label><input type="radio" name="mode" value="full"><span>Full</span></label>
+      <label><input type="radio" name="mode" value="graphs"><span>Graphs</span></label>
+    </div>
+    <div class="row">
+      <span class="label">Corner</span>
+      <div class="corners" id="corners">
+        <button type="button" data-pos="top-left" aria-label="Top left"><i></i></button>
+        <button type="button" data-pos="top-right" aria-label="Top right"><i></i></button>
+        <button type="button" data-pos="bottom-left" aria-label="Bottom left"><i></i></button>
+        <button type="button" data-pos="bottom-right" aria-label="Bottom right"><i></i></button>
+      </div>
+      <button type="button" class="btn quiet" id="move">Drag to place</button>
+    </div>
+  </section>
+
+  <section class="group" aria-label="Network">
+    <div class="row"><label for="smoothing">Wi-Fi smoothing</label><select id="smoothing"></select></div>
+    <p class="hint" id="smoothHint"></p>
+  </section>
+
+  <section class="group" aria-label="Controller">
+    <div class="row"><label for="padOn">Keyboard to controller</label><input type="checkbox" class="switch" id="padOn"></div>
+    <div class="row"><label for="profile" class="sub">Profile</label><select id="profile"></select></div>
+  </section>
+
+  <section class="group" aria-label="This site">
+    <div class="row"><label for="gameSite">Game settings on this site</label><input type="checkbox" class="switch" id="gameSite"></div>
+    <div class="row"><label for="pauseSite">Pause StreamPulse here</label><input type="checkbox" class="switch" id="pauseSite"></div>
+  </section>
+
+  <footer>
+    <button type="button" class="btn" id="csv">Export CSV</button>
+    <button type="button" class="btn" id="json">Export JSON</button>
+    <button type="button" class="btn quiet" id="settings">All settings</button>
+  </footer>
+  <p class="note" id="note" role="status"></p>
+
+  <script src="../shared/defaults.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

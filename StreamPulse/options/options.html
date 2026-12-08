@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StreamPulse settings</title>
+  <link rel="icon" href="../icons/icon32.png">
+  <link rel="stylesheet" href="../shared/ui.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+<div class="shell">
+  <nav class="rail" aria-label="Settings">
+    <div class="brand"><img src="../icons/icon48.png" width="26" height="26" alt=""><span>StreamPulse</span></div>
+    <a href="#overlay">Overlay</a>
+    <a href="#network">Network</a>
+    <a href="#controller">Controller</a>
+    <a href="#guard">Session guard</a>
+    <a href="#pc">This PC</a>
+    <a href="#sessions">Sessions</a>
+    <a href="#about">About</a>
+  </nav>
+
+  <main>
+    <section class="welcome" id="welcome" hidden>
+      <h1>StreamPulse is ready</h1>
+      <p>Open your cloud game in Edge as usual. When the stream starts, the overlay appears in the top-left corner with frame rate, ping, bitrate, loss, codec and decoder.</p>
+      <ul class="keys-intro" id="welcomeKeys"></ul>
+      <p class="fine">Everything is measured inside your browser. StreamPulse makes no network requests of its own and sends nothing anywhere.</p>
+    </section>
+
+    <!-- ============================================================ overlay -->
+    <section class="sheet" id="overlay">
+      <h2>Overlay</h2>
+      <p class="lede">The panel drawn over the game while a stream is running.</p>
+
+      <div class="field">
+        <div class="fl"><label for="hudEnabled">Show the overlay during streams</label></div>
+        <input type="checkbox" class="switch" id="hudEnabled" data-path="hud.enabled">
+      </div>
+      <div class="field stack">
+        <div class="fl"><span class="label">Detail</span><p>Mini is one line. Full detail adds codec parameters, decoder, audio, route and tips. Graphs is the bandwidth viewer.</p></div>
+        <div class="seg" role="radiogroup" aria-label="Detail">
+          <label><input type="radio" name="hudMode" value="mini" data-path="hud.mode"><span>Mini</span></label>
+          <label><input type="radio" name="hudMode" value="compact" data-path="hud.mode"><span>Compact</span></label>
+          <label><input type="radio" name="hudMode" value="full" data-path="hud.mode"><span>Full detail</span></label>
+          <label><input type="radio" name="hudMode" value="graphs" data-path="hud.mode"><span>Graphs</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <div class="fl"><label for="hudPosition">Position</label><p>To place it anywhere, use Drag to place in the toolbar popup while a game is open.</p></div>
+        <select id="hudPosition" data-path="hud.position">
+          <option value="top-left">Top left</option>
+          <option value="top-right">Top right</option>
+          <option value="bottom-left">Bottom left</option>
+          <option value="bottom-right">Bottom right</option>
+          <option value="custom">Where I dragged it</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="fl"><label for="hudScale">Size</label></div>
+        <div class="range"><input type="range" id="hudScale" min="0.6" max="1.6" step="0.05" data-path="hud.scale" data-type="number"><output data-for="hudScale" data-fmt="pct"></output></div>
+      </div>
+      <div class="field">
+        <div class="fl"><label for="hudOpacity">Background opacity</label></div>
+        <div class="range"><input type="range" id="hudOpacity" min="0.4" max="1" step="0.02" data-path="hud.opacity" data-type="number"><output data-for="hudOpacity" data-fmt="pct"></output></div>
+      </div>
+      <div class="field">
+        <div class="fl"><label for="hudGraph">Graph length</label></div>
+        <select id="hudGraph" data-path="hud.graphSeconds" data-type="number">
+          <option value="30">30 seconds</option>
+          <option value="60">1 minute</option>
+          <option value="120">2 minutes</option>
+          <option value="300">5 minutes</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="fl"><label for="hudPoll">Update rate</label><p>Faster updates react sooner and cost a little CPU.</p></div>
+        <select id="hudPoll" data-path="hud.pollMs" data-type="number">
+          <option value="250">4 times a second</option>
+          <option value="500">Twice a second</option>
+          <option value="1000">Every second</option>
+          <option value="2000">Every 2 seconds</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="fl"><label for="hudBadge">Toolbar badge</label><p>A live number on the StreamPulse button.</p></div>
+        <select id="hudBadge" data-path="hud.badge">
+          <option value="off">Nothing</option>
+          <option value="mbps">Bitrate (Mb/s)</option>
+          <option value="fps">Frame rate</option>
+          <option value="ping">Ping (ms)</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="fl"><label for="hudToasts">Short notices</label><p>Confirms shortcut changes and sums up each session when it ends.</p></div>
+        <input type="checkbox" class="switch" id="hudToasts" data-path="hud.toasts">
+      </div>
+      <div class="field stack">
+        <div class="fl"><span class="label">Keyboard shortcuts</span><p>They also work while the game holds the keyboard in fullscreen.</p></div>
+        <dl class="shortcuts" id="shortcuts"></dl>
+        <div><button type="button" class="btn" data-internal="edge://extensions/shortcuts">Change shortcuts</button></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ network -->
+    <section class="sheet" id="network">
+      <h2>Network</h2>
+      <p class="lede">Steadier streams on Wi-Fi. These settings apply only on game sites, so video calls are never affected.</p>
+
+      <div class="field stack">
+        <div class="fl"><span class="label">Smoothing</span><p>A small video buffer absorbs late packets. More buffer means fewer stutters and a little more delay.</p></div>
+        <div class="choices" id="smoothingChoices" role="radiogroup" aria-label="Smoothing"></div>
+      </div>
+      <div class="field" id="customRow">
+        <div class="fl"><label for="customMs">Custom buffer</label></div>
+        <div class="range"><input type="range" id="customMs" min="0" max="300" step="5" data-path="net.customMs" data-type="number"><output data-for="customMs" data-fmt="ms"></output></div>
+      </div>
+      <div class="field" id="adaptiveRow">
+        <div class="fl"><label for="adaptiveMax">Adaptive ceiling</label><p>The most delay adaptive smoothing may add.</p></div>
+        <div class="range"><input type="range" id="adaptiveMax" min="40" max="300" step="10" data-path="net.adaptiveMaxMs" data-type="number"><output data-for="adaptiveMax" data-fmt="ms"></output></div>
+      </div>
+      <div class="field">
+        <div class="fl"><label for="cap">Bitrate request</label><p>Asks the game server to stay under this rate, which keeps a busy Wi-Fi link from overflowing. Servers may ignore it. Takes effect when the next stream starts.</p></div>
+        <div class="range"><input type="range" id="cap" min="0" max="100" step="1" data-path="net.bitrateCapMbps" data-type="number"><output data-for="cap" data-fmt="cap"></output></div>
+      </div>
+      <div class="field stack">
+        <div class="fl"><span class="label">Preferred video codec</span><p>Asks for this codec first. If the server does not offer it, the stream uses its usual codec. Takes effect when the next stream starts.</p></div>
+        <div class="choices" id="codecChoices" role="radiogroup" aria-label="Preferred video codec"></div>
+      </div>
+      <div class="field">
+        <div class="fl"><label for="stereo">Ask for stereo audio</label><p>Some services send mono unless the browser asks.</p></div>
+        <input type="checkbox" class="switch" id="stereo" data-path="net.stereo">
+      </div>
+      <div class="field stack">
+        <div class="fl"><span class="label">Game sites</span><p>Smoothing, codec, bitrate and controller settings apply on these sites and their subdomains. The overlay works everywhere.</p></div>
+        <div class="hosts" data-list="sites.games"></div>
+      </div>
+      <aside class="aside">
+        <h3>What a browser extension can change</h3>
+        <p>StreamPulse changes what Edge asks the game server for and how much video Edge holds before showing it. It cannot change your router, Windows networking or the server. For the biggest Wi-Fi gains: use 5 GHz or 6 GHz, stay close to the router, and turn on SQM or Smart Queue on the router if it has it.</p>
+      </aside>
+    </section>
+
+    <!-- ============================================================ controller -->
+    <section class="sheet" id="controller">
+      <h2>Controller</h2>
+      <p class="lede">Play controller-only games with keyboard and mouse. StreamPulse presents a standard gamepad to the game page and drives it from your keys.</p>
+
+      <div class="field">
+        <div class="fl"><label for="remapEnabled">Keyboard to controller</label><p>Works on game sites once the stream starts. Keys you have not bound still reach the game.</p></div>
+        <input type="checkbox" class="switch" id="remapEnabled" data-path="remap.enabled">
+      </div>
+      <div class="field profile-bar">
+        <div class="fl"><label for="profileSel">Profile</label></div>
+        <div class="profile-tools">
+          <select id="profileSel"></select>
+          <input type="text" id="profileName" aria-label="Profile name" maxlength="40">
+          <button type="button" class="btn" id="profDup">Duplicate</button>
+          <button type="button" class="btn" id="profReset">Reset</button>
+          <button type="button" class="btn danger" id="profDel">Delete</button>
+        </div>
+      </div>
+      <p class="map-help" id="mapHelp">Select a button, then press the key or mouse button for it. Up to three keys per button. Press bound keys on this page to test them.</p>
+      <div class="padmap" id="padmap"></div>
+      <p class="warnline" id="mapWarn" hidden></p>
+
+      <h3 class="sub">Mouse aim</h3>
+      <div class="field">
+        <div class="fl"><label for="mouseOn">Move the right stick with the mouse</label><p>Click the game to lock the mouse. Esc releases it.</p></div>
+        <input type="checkbox" class="switch" id="mouseOn" data-ppath="mouse.enabled">
+      </div>
+      <div class="field">
+        <div class="fl"><label for="mouseSens">Sensitivity</label></div>
+        <div class="range"><input type="range" id="mouseSens" min="0.2" max="3" step="0.05" data-ppath="mouse.sensitivity" data-type="number"><output data-for="mouseSens" data-fmt="x"></output></div>
+      </div>
+      <div class="field">
+        <div class="fl"><label for="mouseDz">Anti-deadzone</label><p>Raise it if small mouse movements do nothing in game.</p></div>
+        <div class="range"><input type="range" id="mouseDz" min="0" max="0.45" step="0.01" data-ppath="mouse.antiDeadzone" data-type="number"><output data-for="mouseDz" data-fmt="pct"></output></div>
+      </div>
+      <div class="field">
+        <div class="fl"><label for="mouseCurve">Response curve</label><p>Below 1 favours fine aim, above 1 favours fast turns.</p></div>
+        <div class="range"><input type="range" id="mouseCurve" min="0.5" max="2" step="0.05" data-ppath="mouse.curve" data-type="number"><output data-for="mouseCurve" data-fmt="x"></output></div>
+      </div>
+      <div class="field">
+        <div class="fl"><label for="mouseSmooth">Smoothing</label></div>
+        <div class="range"><input type="range" id="mouseSmooth" min="0" max="0.9" step="0.05" data-ppath="mouse.smoothing" data-type="number"><output data-for="mouseSmooth" data-fmt="pct"></output></div>
+      </div>
+      <div class="field">
+        <div class="fl"><label for="mouseInvert">Invert vertical aim</label></div>
+        <input type="checkbox" class="switch" id="mouseInvert" data-ppath="mouse.invertY">
+      </div>
+
+      <h3 class="sub">Sticks</h3>
+      <div class="field">
+        <div class="fl"><label for="ramp">Key ramp-up</label><p>Time for a key to push a stick all the way. Helps steering in racing games.</p></div>
+        <div class="range"><input type="range" id="ramp" min="0" max="400" step="10" data-ppath="stickRampMs" data-type="number"><output data-for="ramp" data-fmt="ms"></output></div>
+      </div>
+      <div class="field">
+        <div class="fl"><label for="walk">Walk speed</label><p>How far the left stick moves while the walk key is held.</p></div>
+        <div class="range"><input type="range" id="walk" min="0.2" max="0.9" step="0.05" data-ppath="walkScale" data-type="number"><output data-for="walk" data-fmt="pct"></output></div>
+      </div>
+
+      <h3 class="sub">Behaviour</h3>
+      <div class="field">
+        <div class="fl"><label for="lockPointer">Lock the mouse when I click the game</label></div>
+        <input type="checkbox" class="switch" id="lockPointer" data-path="remap.lockPointer">
+      </div>
+      <div class="field">
+        <div class="fl"><label for="suppressMouse">Hide mouse input from the game while aiming</label><p>Stops the game reading the mouse twice.</p></div>
+        <input type="checkbox" class="switch" id="suppressMouse" data-path="remap.suppressMouse">
+      </div>
+      <div class="field">
+        <div class="fl"><label for="alwaysOn">Connect the controller before the stream starts</label><p>For game menus that check for a controller on the launch page.</p></div>
+        <input type="checkbox" class="switch" id="alwaysOn" data-path="remap.alwaysOn">
+      </div>
+      <div class="field">
+        <div class="fl"><label for="padId">Controller type shown to the game</label></div>
+        <select id="padId" data-path="remap.padId">
+          <option value="Xbox 360 Controller (XInput STANDARD GAMEPAD)">Xbox 360 style (most compatible)</option>
+          <option value="Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)">Xbox Series style</option>
+          <option value="StreamPulse Virtual Gamepad (STANDARD GAMEPAD)">Generic standard gamepad</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="fl"><span class="label">Share profiles</span><p>Profiles are saved as small JSON files.</p></div>
+        <div class="row-btns">
+          <button type="button" class="btn" id="profExport">Export profile</button>
+          <label class="btn" for="profImport">Import profile</label>
+          <input type="file" id="profImport" accept="application/json,.json" hidden>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ guard -->
+    <section class="sheet" id="guard">
+      <h2>Session guard</h2>
+      <p class="lede">Protection against losing a session to a stray key or a sleeping screen.</p>
+      <div class="field">
+        <div class="fl"><label for="keepAwake">Keep the screen awake while streaming</label></div>
+        <input type="checkbox" class="switch" id="keepAwake" data-path="guard.keepAwake">
+      </div>
+      <div class="field">
+        <div class="fl"><label for="confirmLeave">Ask before leaving a live stream</label><p>Edge asks for confirmation if the tab is closed or reloaded mid-game.</p></div>
+        <input type="checkbox" class="switch" id="confirmLeave" data-path="guard.confirmLeave">
+      </div>
+      <div class="field">
+        <div class="fl"><label for="blockReload">Block reload and back keys while streaming</label><p>F5, Ctrl+R and Alt+Left/Right do nothing during a stream. The toolbar buttons still work.</p></div>
+        <input type="checkbox" class="switch" id="blockReload" data-path="guard.blockReload">
+      </div>
+      <div class="field stack">
+        <div class="fl"><span class="label">Paused sites</span><p>StreamPulse stays completely idle on these sites.</p></div>
+        <div class="hosts" data-list="sites.paused"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ pc -->
+    <section class="sheet" id="pc">
+      <h2>This PC</h2>
+      <p class="lede">What Edge can decode in hardware here. Pick a preferred codec that shows hardware decoding.</p>
+      <dl class="sysinfo" id="sysinfo"></dl>
+      <div class="table-wrap">
+        <table class="caps" id="capsTable" aria-describedby="capsNote"></table>
+      </div>
+      <p class="fine" id="capsNote">Checked with the browser's media capability test for WebRTC streams. Hardware means the GPU's video engine decodes it at low power.</p>
+      <div class="row-btns">
+        <button type="button" class="btn" data-internal="edge://webrtc-internals">Open WebRTC internals</button>
+        <button type="button" class="btn" data-internal="edge://gpu">Open GPU report</button>
+        <button type="button" class="btn" data-internal="edge://media-internals">Open media internals</button>
+        <button type="button" class="btn" data-internal="edge://settings/system">Hardware acceleration setting</button>
+      </div>
+    </section>
+
+    <!-- ============================================================ sessions -->
+    <section class="sheet" id="sessions">
+      <h2>Sessions</h2>
+      <p class="lede">The last 30 streams, summarised when each one ended.</p>
+      <div class="table-wrap">
+        <table class="history" id="historyTable"></table>
+      </div>
+      <p class="fine" id="historyEmpty">No sessions yet. They are recorded when a stream ends.</p>
+      <div class="row-btns">
+        <button type="button" class="btn" id="historyCsv">Export as CSV</button>
+        <button type="button" class="btn danger" id="historyClear">Clear history</button>
+      </div>
+    </section>
+
+    <!-- ============================================================ about -->
+    <section class="sheet" id="about">
+      <h2>About</h2>
+      <p>StreamPulse reads the browser's own WebRTC statistics for the game stream in the current tab. It works with any service that streams over WebRTC in Edge, including JioGames Cloud and the providers it uses.</p>
+      <p>Nothing leaves your PC. There are no analytics, accounts or network requests; settings and session history stay in Edge's extension storage on this computer.</p>
+      <p class="fine">StreamPulse is an independent project. It is not affiliated with Microsoft, Reliance Jio, JioGames or any game streaming service. Product names belong to their owners.</p>
+      <p class="fine" id="version"></p>
+    </section>
+  </main>
+</div>
+<script src="../shared/defaults.js"></script>
+<script src="../content/metrics.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

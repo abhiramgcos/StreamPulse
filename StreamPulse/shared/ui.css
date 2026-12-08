@@ -1,0 +1,98 @@
+/* StreamPulse extension pages: shared tokens and controls.
+   Night glass palette shared with the in-game overlay; Bahnschrift (Windows' DIN face)
+   for readings and headings, Segoe UI Variable for running text. */
+:root {
+  color-scheme: dark;
+  --bg: #0a111d;
+  --glass: #0e1624;
+  --raise: #142034;
+  --raise2: #1b2a43;
+  --hair: rgba(150, 180, 225, .16);
+  --hair2: rgba(150, 180, 225, .30);
+  --ink: #eef2f8;
+  --ink2: #9aa7bb;
+  --ink3: #7a879d;
+  --accent: #338ced;
+  --accent-strong: #2370cd;
+  --focus: #9dc8f7;
+  --s1: #338ced;
+  --s2: #e76624;
+  --s3: #00a888;
+  --s4: #d28e05;
+  --good: #0aac23;
+  --warn: #fbb315;
+  --serious: #f18a59;
+  --critical: #dc3c3d;
+  --num: Bahnschrift, "DIN Alternate", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --text: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font: 400 13px/1.45 var(--text); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, .num { font-family: var(--num); font-stretch: semi-condensed; }
+a { color: #84b9f3; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* status shapes: color always travels with a shape and a word */
+.shape { display: inline-block; width: 8px; height: 8px; flex: none; }
+.shape[data-l="good"] { background: var(--good); border-radius: 50%; }
+.shape[data-l="warn"] { background: var(--warn); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.shape[data-l="serious"] { background: var(--serious); transform: rotate(45deg) scale(.82); }
+.shape[data-l="critical"] { background: var(--critical); border-radius: 1px; }
+.shape[data-l="neutral"] { background: var(--ink3); border-radius: 50%; }
+.shape:not([data-l]) { display: none; }
+
+/* switch */
+input.switch {
+  appearance: none; -webkit-appearance: none; margin: 0; flex: none;
+  width: 36px; height: 20px; border-radius: 10px; position: relative; cursor: pointer;
+  background: var(--raise2); border: 1px solid var(--hair2); transition: background .15s;
+}
+input.switch::before {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--ink2); transition: transform .15s, background .15s;
+}
+input.switch:checked { background: var(--accent-strong); border-color: var(--accent); }
+input.switch:checked::before { transform: translateX(16px); background: #fff; }
+@media (prefers-reduced-motion: reduce) { input.switch, input.switch::before { transition: none; } }
+
+/* segmented choice */
+.seg { display: flex; padding: 2px; gap: 2px; border: 1px solid var(--hair); border-radius: 8px; background: var(--glass); }
+.seg label { flex: 1; position: relative; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span { display: block; text-align: center; padding: 5px 6px; border-radius: 6px; color: var(--ink2); font-size: 12.5px; white-space: nowrap; cursor: pointer; }
+.seg input:checked + span { background: var(--raise2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair2); font-weight: 600; }
+.seg input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+select, input[type="text"], input[type="number"] {
+  font: inherit; color: var(--ink); background: var(--raise); border: 1px solid var(--hair2);
+  border-radius: 7px; padding: 5px 8px; min-height: 30px;
+}
+select { padding-right: 24px; }
+input[type="range"] { accent-color: var(--accent); width: 100%; }
+
+.btn {
+  font: 600 12.5px/1 var(--text); color: var(--ink); background: var(--raise); border: 1px solid var(--hair2);
+  border-radius: 7px; padding: 8px 12px; cursor: pointer; white-space: nowrap;
+}
+.btn:hover { background: var(--raise2); }
+.btn.primary { background: var(--accent-strong); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: #1b64be; }
+.btn.quiet { background: transparent; border-color: transparent; color: #84b9f3; padding-left: 4px; padding-right: 4px; }
+.btn.quiet:hover { text-decoration: underline; background: transparent; }
+.btn.danger { color: #f6a3a3; }
+.btn:disabled { opacity: .5; cursor: default; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 1px 4px 1px 7px; border-radius: 5px;
+  background: rgba(150, 180, 225, .14); border: 1px solid var(--hair); font: 500 12px/18px var(--num);
+  white-space: nowrap; color: var(--ink);
+}
+.chip button { font: inherit; line-height: 1; border: 0; background: none; color: var(--ink2); cursor: pointer; padding: 1px 3px; border-radius: 3px; }
+.chip button:hover { color: var(--ink); background: rgba(150, 180, 225, .2); }
+.chip.risky { border-color: rgba(251, 179, 21, .6); }
+
+.legend-key { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: -0.5px; }
+.budget { display: flex; gap: 2px; height: 8px; border-radius: 4px; }
+.budget > i { border-radius: 4px; min-width: 3px; }
