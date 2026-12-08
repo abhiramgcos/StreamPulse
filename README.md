@@ -64,7 +64,7 @@ These screenshots come from the test page described under [Development and tests
 
 StreamPulse isn't in the Edge Add-ons store, so you load it in developer mode. It takes about a minute.
 
-1. Download **StreamPulse-1.0.0.zip** from the [latest release](https://github.com/abhiramgcos/StreamPulse/releases/latest) and extract it to a folder you'll keep, for example `Documents\StreamPulse`. Edge runs the extension from that folder, so leave it in place. You can also clone this repository and use its `StreamPulse` folder.
+1. Download **StreamPulse-1.1.0.zip** from the [latest release](https://github.com/abhiramgcos/StreamPulse/releases/latest) and extract it to a folder you'll keep, for example `Documents\StreamPulse`. Edge runs the extension from that folder, so leave it in place. You can also clone this repository and use its `StreamPulse` folder.
 2. Open `edge://extensions`.
 3. Turn on **Developer mode**.
 4. Select **Load unpacked** and choose the folder that contains `manifest.json`.
