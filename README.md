@@ -50,12 +50,9 @@ It is made for JioGames Cloud. Because it reads Edge's own WebRTC statistics ins
   </tr>
 </table>
 
-<table>
-  <tr>
-    <td valign="top"><img src="docs/screenshots/popup.png" width="300" alt="Toolbar popup with live readings, codec, decoder, data used, latency budget and quick switches"></td>
-    <td valign="top"><b>Toolbar popup</b><br><br>Live readings, codec, decoder, data used and the latency budget, with quick switches for the overlay, Wi-Fi smoothing, the controller and the current site, plus CSV and JSON export.</td>
-  </tr>
-</table>
+The toolbar popup has live readings, codec, decoder, data used and the latency budget, with quick switches for the overlay, Wi-Fi smoothing, the controller and the current site, plus CSV and JSON export.
+
+<img src="docs/screenshots/popup.png" width="300" alt="Toolbar popup with live readings, codec, decoder, data used, latency budget and quick switches">
 
 ![Settings page: the controller map, where you select a button and press the key you want for it](docs/screenshots/settings-controller.png)
 
