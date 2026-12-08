@@ -448,7 +448,7 @@
   // ---------------------------------------------------------------- this PC
   const CAPS_CODECS = [
     { id: 'H264', name: 'H.264', type: 'video/H264;level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=640c34' },
-    { id: 'H265', name: 'HEVC', type: 'video/H265' },
+    { id: 'H265', name: 'H.265', type: 'video/H265' },
     { id: 'AV1', name: 'AV1', type: 'video/AV1' },
     { id: 'VP9', name: 'VP9', type: 'video/VP9' },
     { id: 'VP8', name: 'VP8', type: 'video/VP8' },
@@ -465,7 +465,15 @@
       return !r.supported ? 'no' : r.powerEfficient ? 'hw' : 'sw';
     } catch (e) { return 'no'; }
   }
-  const CAP_TEXT = { hw: ['good', 'Hardware'], sw: ['warn', 'Software'], no: ['critical', 'Not supported'] };
+  // Edge leaves H.265 out of WebRTC unless it starts with a switch, even when the GPU decodes it.
+  // A hardware result for ordinary H.265 video means the card is fine and only Edge is in the way.
+  async function hevcInMedia(mode) {
+    try {
+      const r = await navigator.mediaCapabilities.decodingInfo({ type: 'media-source', video: { contentType: 'video/mp4; codecs="hvc1.1.6.L153.B0"', width: mode.w, height: mode.h, bitrate: mode.b, framerate: mode.f } });
+      return !!(r.supported && r.powerEfficient);
+    } catch (e) { return false; }
+  }
+  const CAP_TEXT = { hw: ['good', 'Hardware'], sw: ['warn', 'Software'], no: ['critical', 'Not supported'], off: ['warn', 'Off in Edge'] };
   function capCell(kind) {
     const span = el('span', 'cell');
     const sh = el('i', 'shape');
@@ -531,7 +539,8 @@
       for (const m of CAPS_MODES) {
         const td = el('td');
         tr.append(td);
-        const kind = await decodeInfo(c.type, m);
+        let kind = await decodeInfo(c.type, m);
+        if (kind === 'no' && c.id === 'H265' && await hevcInMedia(m)) kind = 'off';
         td.append(capCell(kind));
         if (m === CAPS_MODES[0]) summary[c.id] = kind;
       }
@@ -543,7 +552,12 @@
       right.append(capCell(summary[c.id] || 'no'));
     }
     if (codecRight.auto) codecRight.auto.textContent = '';
+    $('#h265Help').hidden = summary.H265 !== 'off';
   }
+
+  $('#h265Copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('#h265Cmd').textContent); flash('Command copied.'); } catch (e) { flash('Select the command and copy it with Ctrl+C.'); }
+  });
 
   // ---------------------------------------------------------------- sessions
   async function renderSessions() {

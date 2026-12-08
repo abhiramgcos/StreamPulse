@@ -215,6 +215,8 @@ canvas { display: block; }
     put('codecLong', M.codecLongLabel(v.codec));
     put('payload', v.codec ? 'PT ' + v.codec.pt + (v.codec.clockRate ? ', ' + Math.round(v.codec.clockRate / 1000) + ' kHz clock' : '') : '–');
     put('negotiated', sdp.video && sdp.video.codecs.length ? sdp.video.codecs.join(', ') : '–');
+    put('serverCodecs', sdp.serverVideo && sdp.serverVideo.length ? sdp.serverVideo.join(', ') : '–', sdp.serverRole === 'answer' ? 'accepted from Edge' : sdp.serverRole === 'offer' ? 'offered' : '');
+    put('edgeCodecs', Array.isArray(view.edgeCodecs) && view.edgeCodecs.length ? view.edgeCodecs.map(M.codecName).join(', ') : '–', view.edgeCodecs && view.edgeCodecs.indexOf('H265') < 0 ? 'H.265 off' : '');
     put('protection', sdp.video && sdp.video.protection.length ? sdp.video.protection.join(', ') : '–');
     put('congestion', sdp.video && sdp.video.congestion ? sdp.video.congestion + (sdp.video.playoutDelay ? ', playout delay' : '') : '–');
     put('fmtp', v.codec && v.codec.fmtp ? v.codec.fmtp : '–');
@@ -605,7 +607,7 @@ canvas { display: block; }
         return dl;
       };
       section(left, 'Video', [['res', 'Resolution'], ['fpsDetail', 'Frame rate'], ['fpsDisplay', 'On screen'], ['pacing', 'Frame pacing'], ['drops', 'Drops'], ['keyframes', 'Key frames'], ['qp', 'Quantizer']]);
-      section(left, 'Codec', [['codecLong', 'Format', true], ['payload', 'Payload'], ['negotiated', 'Negotiated', true], ['protection', 'Loss repair', true], ['congestion', 'Rate control', true], ['fmtp', 'Parameters', true]]);
+      section(left, 'Codec', [['codecLong', 'Format', true], ['payload', 'Payload'], ['serverCodecs', 'Server', true], ['edgeCodecs', 'Edge', true],['protection', 'Loss repair', true], ['congestion', 'Rate control', true], ['fmtp', 'Parameters', true]]);
       section(left, 'Decoder', [['decType', 'Decoding'], ['engine', 'Engine', true], ['gpu', 'GPU', true], ['impl', 'Reported as', true], ['decode', 'Decode time'], ['processing', 'Arrival to decoded']]);
       section(left, 'Audio', [['audioCodec', 'Codec', true], ['audioBitrate', 'Bitrate'], ['audioJitter', 'Jitter'], ['conceal', 'Concealed'], ['audioBuffer', 'Buffer']]);
 

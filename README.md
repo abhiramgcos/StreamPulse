@@ -13,7 +13,7 @@ It is made for JioGames Cloud. Because it reads Edge's own WebRTC statistics ins
 **Stream statistics overlay**
 
 - Four views: Mini (one line), Compact, Full detail and Graphs. Alt+Shift+M switches between them.
-- Codec with profile and level (H.264, HEVC, AV1, VP9, VP8), the codecs negotiated with the server, and loss repair (NACK, RTX, RED, FEC).
+- Codec with profile and level (H.264, H.265, AV1, VP9, VP8), the codecs the server offers next to the ones Edge accepts, and loss repair (NACK, RTX, RED, FEC).
 - Decoder: hardware or software, the GPU's video engine (NVIDIA NVDEC, AMD VCN, Intel Quick Sync), the GPU model and decode time.
 - Bandwidth viewer: live download and upload graph, session average and peak, data used and data per hour.
 - Network: ping, jitter, packet loss, retransmissions, route (direct or relay, UDP or TCP) and encryption.
@@ -96,14 +96,14 @@ The shortcuts also work while a game holds the keyboard in fullscreen. Change th
 | Section | Readings |
 | --- | --- |
 | Video | Resolution; frames decoded, received and actually shown on screen; frame pacing; drops and freezes; key frames; quantizer |
-| Codec | Format with profile and level, payload type and clock, codecs negotiated with the server, loss repair (NACK, RTX, RED, ULPFEC, PLI), rate control |
+| Codec | Format with profile and level, payload type and clock, the codecs the server offers and the ones Edge accepts, loss repair (NACK, RTX, RED, ULPFEC, PLI), rate control |
 | Decoder | Hardware or software, the video engine (NVIDIA NVDEC, AMD VCN, Intel Quick Sync through Direct3D 11), GPU model, decode time |
 | Audio | Codec, bitrate, jitter, concealed audio, buffer |
 | Bandwidth | Live download and upload graph, session average and peak, data used, data per hour at the current rate, input messages per second |
 | Network | Ping, jitter, packet loss, retransmissions, route (direct or relay, UDP or TCP), encryption |
 | Latency | Where the milliseconds go between the server and your screen: network, buffer, decode, display |
 | Controls | Smoothing, codec and bitrate requests, and the virtual controller with live input |
-| Tips | Automatic diagnosis: TCP or relay routes, VPNs, regular Wi-Fi lag spikes, bufferbloat, packet loss, software decoding, slow decoding, freezes, Wi-Fi roaming |
+| Tips | Automatic diagnosis: TCP or relay routes, VPNs, regular Wi-Fi lag spikes, bufferbloat, packet loss, software decoding, slow decoding, freezes, Wi-Fi roaming, a preferred codec the server doesn't offer, H.265 turned off in Edge |
 
 **Mini** is one line: grade, frame rate, ping, bitrate, loss and codec. **Compact** adds a bitrate graph, jitter, buffer, decode time and the decoder. **Graphs** is the bandwidth viewer: download and upload, ping and jitter, and frame rate over the last minute (up to 5 minutes in settings), with average, peak and data used.
 
@@ -127,8 +127,16 @@ Smoothing applies only on game sites (**Settings, Network, Game sites**), so vid
 Also in **Settings, Network**:
 
 - **Bitrate request** asks the server to stay under a rate so a busy Wi-Fi link doesn't overflow.
-- **Preferred video codec** asks for H.264, HEVC, AV1, VP9 or VP8 first. **Settings, This PC** shows which codecs your graphics card decodes in hardware.
+- **Preferred video codec** asks for H.264, H.265, AV1, VP9 or VP8 first. **Settings, This PC** shows which codecs your graphics card decodes in hardware. If the stream uses another codec, a tip in the overlay says why: the server doesn't offer it, the server picked something else, or Edge has it turned off.
 - **Ask for stereo audio**.
+
+**H.265 in Edge.** Edge leaves H.265 out of game streams unless it starts with a switch, even when your graphics card decodes H.265 in hardware. Settings shows **Off in Edge** next to H.265 in that case. To turn it on, close every Edge window and run:
+
+```powershell
+msedge --enable-features=WebRtcAllowH265Receive
+```
+
+Edge then accepts H.265 until you close it. If Edge keeps running in the background, turn off **Startup boost** in `edge://settings/system` first. Whether you get H.265 still depends on the service: the overlay's Codec section shows what the server offers.
 
 These three are requests that the server may ignore, and they take effect when the next stream starts. A browser extension can't change your router or Windows networking. For the biggest Wi-Fi gains, use 5 GHz or 6 GHz, stay near the router, and turn on SQM or Smart Queue on the router if it has it.
 
@@ -175,6 +183,7 @@ Esc is never bound because it leaves fullscreen and mouse lock. Ctrl+W closes th
 - **Decoder says "by capability test"**: Edge hides the decoder name from pages that aren't using a camera or microphone. StreamPulse then asks Edge whether this codec decodes in hardware on your graphics card.
 - **Software decoding**: turn on **Use graphics acceleration when available** in `edge://settings/system`, or pick a preferred codec marked Hardware in **Settings, This PC**.
 - **The game doesn't see the controller**: turn on **Connect the controller before the stream starts** in **Settings, Controller**, and check that the site is in the game sites list. Some games want a button press (Space for A) before they switch to controller input.
+- **The stream uses H.264 although you picked H.265 or AV1**: open Full detail. **Server** lists the codecs the game server offers and **Edge** the ones Edge accepts; the tip below says which side is missing it.
 - **More detail**: **Settings, This PC** has buttons for `edge://webrtc-internals`, `edge://gpu` and `edge://media-internals`.
 
 ## How it works
@@ -225,7 +234,7 @@ node tests/run-edge.mjs hud remap
 node tests/run-edge.mjs docs
 ```
 
-The first runs every check (about 4 minutes), the second only the steps you name (`hud`, `modes`, `fullscreen`, `keys`, `move`, `smoothing`, `remap`, `export`, `popup`, `netcontrols`, `iframe`, `options`), and the third refreshes the images in `docs/screenshots`. Set `SP_EDGE` to the path of `msedge.exe` if Edge isn't in its default Windows location. Screenshots from test runs go to `tests/shots`, which isn't committed.
+The first runs every check (about 4 minutes), the second only the steps you name (`hud`, `modes`, `fullscreen`, `keys`, `move`, `smoothing`, `remap`, `export`, `popup`, `netcontrols`, `codecs`, `iframe`, `options`), and the third refreshes the images in `docs/screenshots`. Set `SP_EDGE` to the path of `msedge.exe` if Edge isn't in its default Windows location, and `SP_EDGE_FLAGS` to add Edge switches, for example `--enable-features=WebRtcAllowH265Receive` to run the codec checks with H.265 on. Screenshots from test runs go to `tests/shots`, which isn't committed.
 
 `node tests/make-icons.mjs StreamPulse/icons` redraws the toolbar icons.
 

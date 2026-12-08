@@ -468,6 +468,13 @@
     return { name: p.name, ms, unsupported: key !== 'off' && c && c.webrtc && !supported };
   }
 
+  // Fixed for the life of the browser process (H.265 depends on a startup switch).
+  let edgeCodecList;
+  function edgeCodecs() {
+    if (edgeCodecList === undefined) edgeCodecList = M.receiveCodecs();
+    return edgeCodecList;
+  }
+
   function buildView(m) {
     const v = m && m.video;
     const decoder = v ? M.classifyDecoder(v.decoderImpl, v.powerEfficient, gpu, mediaCapsFor(v)) : null;
@@ -483,7 +490,8 @@
       budget: M.latencyBudget(m),
       decoder,
       gpu,
-      findings: M.analyze(history, m, { smoothing: settings.net.smoothing, decoder }),
+      findings: M.analyze(history, m, { smoothing: settings.net.smoothing, decoder, codecPref: gameSite() ? settings.net.codec : 'auto', edgeCodecs: edgeCodecs() }),
+      edgeCodecs: edgeCodecs(),
       session: session ? { bytes: session.bytes, avgBps: session.avgBps, peakBps: session.peakBps, start: session.start, durationMs: Date.now() - session.start } : null,
       smoothing: smoothingView(m),
       codecPref: !gameSite() ? 'Off on this site' : settings.net.codec === 'auto' ? 'Server choice' : (codecChoice ? codecChoice.name.split(' (')[0] : settings.net.codec) + ' preferred',

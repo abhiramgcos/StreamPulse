@@ -120,3 +120,5 @@ td { padding: 7px 10px; border-bottom: 1px solid var(--hair); font-family: var(-
   .padmap { grid-template-columns: 1fr; border-radius: 20px; }
   .center { padding-top: 0; grid-template-columns: 1fr 1fr; }
 }
+.aside .cmd { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.aside code { font: 12.5px Consolas, "Cascadia Mono", monospace; padding: 5px 9px; border-radius: 6px; background: var(--raise); color: var(--ink); user-select: all; }

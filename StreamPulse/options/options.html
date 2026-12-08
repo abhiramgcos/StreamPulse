@@ -127,6 +127,11 @@
       <div class="field stack">
         <div class="fl"><span class="label">Preferred video codec</span><p>Asks for this codec first. If the server does not offer it, the stream uses its usual codec. Takes effect when the next stream starts.</p></div>
         <div class="choices" id="codecChoices" role="radiogroup" aria-label="Preferred video codec"></div>
+        <aside class="aside" id="h265Help" hidden>
+          <h3>Turning on H.265</h3>
+          <p>Your graphics card decodes H.265, but Edge only accepts it in game streams when it starts with a switch. Close every Edge window, press Windows+R, paste this command and press Enter. Edge then offers H.265 until you close it. If Edge keeps running in the background, turn off Startup boost in edge://settings/system first.</p>
+          <p class="cmd"><code id="h265Cmd">msedge --enable-features=WebRtcAllowH265Receive</code><button type="button" class="btn" id="h265Copy">Copy</button></p>
+        </aside>
       </div>
       <div class="field">
         <div class="fl"><label for="stereo">Ask for stereo audio</label><p>Some services send mono unless the browser asks.</p></div>

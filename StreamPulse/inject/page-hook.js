@@ -224,7 +224,9 @@
     if (!all || !all.codecs) return;
     const isWanted = (c) => String(c.mimeType).toLowerCase() === 'video/' + want;
     if (!all.codecs.some(isWanted)) {
-      emit('note', { level: 'warn', msg: 'This browser cannot decode ' + want.toUpperCase() + ' in WebRTC, kept the server order' });
+      emit('note', { level: 'warn', msg: want === 'h265'
+        ? 'H.265 is turned off in Edge, so the stream uses its usual codec. StreamPulse settings, Network, shows how to turn it on.'
+        : 'Edge cannot take ' + want.toUpperCase() + ' in game streams, so the stream uses its usual codec.' });
       return;
     }
     const ordered = all.codecs.filter(isWanted).concat(all.codecs.filter((c) => !isWanted(c)));
@@ -232,14 +234,14 @@
     try {
       for (const t of pc.getTransceivers()) {
         const kind = t.receiver && t.receiver.track ? t.receiver.track.kind : '';
-        if (kind !== 'video' || t.stopped || t.currentDirection === 'stopped') continue;
+        if (kind !== 'video' || t.stopped || t.currentDirection === 'stopped' || t.direction === 'sendonly' || t.direction === 'inactive') continue;
         try { t.setCodecPreferences(ordered); applied = true; } catch (e) { /* this transceiver refused; leave it */ }
       }
     } catch (e) { /* ignore */ }
     const meta = pcs.get(pc);
     if (applied && meta && !meta.codecNoted) {
       meta.codecNoted = true;
-      emit('note', { level: 'info', msg: 'Asked the game server for ' + (want === 'h265' ? 'HEVC' : want.toUpperCase()) + ' first.' });
+      emit('note', { level: 'info', msg: 'Asked the game server for ' + (want === 'h265' ? 'H.265' : want.toUpperCase()) + ' first.' });
     }
   }
 

@@ -88,7 +88,8 @@
     const caps = RTCRtpSender.getCapabilities('video').codecs;
     const pref = caps.filter((c) => c.mimeType.toLowerCase() === 'video/' + want.toLowerCase());
     const tv = server.getTransceivers().find((t) => t.sender.track && t.sender.track.kind === 'video');
-    if (pref.length) tv.setCodecPreferences(pref.concat(caps.filter((c) => pref.indexOf(c) < 0)));
+    // ?only=1 makes the simulated server offer nothing but the wanted codec.
+    if (pref.length) tv.setCodecPreferences(q.get('only') ? pref : pref.concat(caps.filter((c) => pref.indexOf(c) < 0)));
   }
   const input = server.createDataChannel('input', { ordered: false, maxRetransmits: 0 });
   input.onmessage = () => {};

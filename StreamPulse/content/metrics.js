@@ -200,7 +200,21 @@
     for (const [re, name] of EXT_NAMES) if (re.test(uri)) return name;
     return '';
   }
-  const PRETTY_CODEC = { h264: 'H.264', h265: 'HEVC', hevc: 'HEVC', av1: 'AV1', vp9: 'VP9', vp8: 'VP8', opus: 'Opus' };
+  const PRETTY_CODEC = { h264: 'H.264', h265: 'H.265', hevc: 'H.265', av1: 'AV1', vp9: 'VP9', vp8: 'VP8', opus: 'Opus' };
+  // 'video/H265', 'H.265', 'HEVC', 'h265' -> 'H265', the ids the settings use.
+  const codecId = (x) => String(x || '').toUpperCase().replace(/^VIDEO\//, '').replace(/[^A-Z0-9]/g, '').replace(/^HEVC$/, 'H265');
+  const CODEC_NAME = { H264: 'H.264', H265: 'H.265', AV1: 'AV1', VP9: 'VP9', VP8: 'VP8' };
+  const codecName = (id) => CODEC_NAME[codecId(id)] || String(id);
+
+  // Video codecs this browser accepts in WebRTC, in its own order. H.265 appears only when
+  // Edge was started with --enable-features=WebRtcAllowH265Receive.
+  function receiveCodecs() {
+    try {
+      const caps = RTCRtpReceiver.getCapabilities('video');
+      const ids = caps.codecs.map((c) => codecId(c.mimeType)).filter((id) => CODEC_NAME[id]);
+      return ids.filter((id, i) => ids.indexOf(id) === i);
+    } catch (e) { return null; }
+  }
   const NON_MEDIA = /^(rtx|red|ulpfec|flexfec-03|flexfec|cn|telephone-event)$/i;
 
   function parseSdp(sdp) {
@@ -257,8 +271,13 @@
     const neg = parseSdp(answer);
     const off = parseSdp(offer);
     const loc = parseSdp(s.local);
+    const rem = parseSdp(s.remote);
     return {
       role: localIsAnswer ? 'answerer' : 'offerer',
+      // What the game server put in its own description: everything it can send when it made
+      // the offer, or what it accepted from Edge's list when it answered.
+      serverRole: /offer/.test(s.remoteType || '') ? 'offer' : /answer/.test(s.remoteType || '') ? 'answer' : '',
+      serverVideo: rem && rem.video ? summarizeSection(rem.video).codecs : [],
       video: neg && neg.video ? summarizeSection(neg.video) : null,
       audio: neg && neg.audio ? summarizeSection(neg.audio) : null,
       offeredVideo: off && off.video ? summarizeSection(off.video).codecs : [],
@@ -699,15 +718,46 @@
     if (isNum(v.stalledMs) && v.stalledMs > 1500) {
       add('critical', 'stall', 'No video packets for ' + (v.stalledMs / 1000).toFixed(1) + ' s', 'The stream has stalled. Check your connection; the service will usually reconnect on its own.');
     }
+    codecFindings(m, ctx).forEach((f) => out.push(f));
     const order = { critical: 0, serious: 1, warn: 2, good: 3 };
     return out.sort((x, y) => order[x.level] - order[y.level]);
+  }
+
+  // Why the stream is not using the codec the user asked for, or could be using H.265.
+  // ctx.codecPref is the preferred codec id ('auto' off game sites); ctx.edgeCodecs is receiveCodecs().
+  function codecFindings(m, ctx) {
+    const out = [];
+    const v = m && m.video;
+    const sdp = (m && m.sdp) || {};
+    if (!v || !v.codec || !ctx) return out;
+    const inUse = codecId(v.codec.mime);
+    const pref = ctx.codecPref && ctx.codecPref !== 'auto' ? codecId(ctx.codecPref) : '';
+    const edge = Array.isArray(ctx.edgeCodecs) ? ctx.edgeCodecs : null;
+    const server = (sdp.serverVideo || []).map(codecId).filter((id) => CODEC_NAME[id]);
+    const serverOffered = sdp.serverRole === 'offer';
+    const list = (ids) => ids.map(codecName).join(', ').replace(/, ([^,]*)$/, ' and $1');
+    const add = (id, title, body) => out.push({ level: 'warn', id, title, body });
+    const h265Off = edge && edge.indexOf('H265') < 0 && inUse !== 'H265';
+    if (h265Off && (pref === 'H265' || (!pref && serverOffered && server.indexOf('H265') >= 0))) {
+      add('h265off', serverOffered && server.indexOf('H265') >= 0 ? 'The server can send H.265, but Edge has it turned off' : 'H.265 is turned off in Edge',
+        'Edge only accepts H.265 in game streams when it starts with --enable-features=WebRtcAllowH265Receive. StreamPulse settings, Network, shows how.');
+    } else if (pref && pref !== inUse) {
+      if (serverOffered && server.length && server.indexOf(pref) < 0) {
+        add('codecmissing', 'The server does not offer ' + codecName(pref), 'It offers ' + list(server) + ', so the stream uses ' + codecName(inUse) + '.');
+      } else if (sdp.serverRole === 'answer') {
+        add('codecpicked', 'The server picked ' + codecName(inUse), 'Edge asked for ' + codecName(pref) + ' first, but the server chose ' + codecName(inUse) + '. It may not send ' + codecName(pref) + ' to browsers.');
+      } else {
+        add('codecpending', codecName(pref) + ' is not in use yet', 'A new preferred codec applies when the next stream starts. Start the game again to use it.');
+      }
+    }
+    return out;
   }
 
   root.SPMetrics = {
     isNum, avg, percentile,
     describeCodec, codecShortLabel, codecLongLabel, parseFmtp,
     parseGpu, classifyDecoder,
-    parseSdp, parseSdpPair,
+    parseSdp, parseSdpPair, codecId, codecName, receiveCodecs, codecFindings,
     FrameStats, AdaptiveBuffer,
     LEVELS, levelOf, fpsLevel, decodeLevel, nominalFps, healthScore, gradeOf, latencyBudget, analyze,
   };

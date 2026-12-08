@@ -2,6 +2,7 @@
 // Usage: node tests/run-edge.mjs [step ...]
 //   No steps runs every test. "docs" (never run by default) refreshes docs/screenshots.
 //   SP_EDGE overrides the msedge.exe path, SP_TMP the folder for the throwaway profile.
+//   SP_EDGE_FLAGS adds Edge switches, for example --enable-features=WebRtcAllowH265Receive.
 import { spawn } from 'node:child_process';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -77,6 +78,7 @@ const args = [
   '--no-first-run', '--no-default-browser-check', '--disable-sync', '--mute-audio',
   '--autoplay-policy=no-user-gesture-required', '--window-size=1280,800', '--hide-scrollbars',
   ...(process.env.SP_GPU ? ['--enable-gpu', '--ignore-gpu-blocklist'] : []),
+  ...(process.env.SP_EDGE_FLAGS ? process.env.SP_EDGE_FLAGS.split(/\s+/).filter(Boolean) : []),
   'about:blank',
 ];
 const proc = spawn(EDGE, args, { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -204,6 +206,7 @@ try {
       const V = s.values;
       check('codec described', /H\.264|VP8|VP9|AV1|HEVC/.test(V.codecLong.v), V.codecLong.v + ' / ' + V.payload.v + ' / fmtp ' + V.fmtp.v);
       check('negotiated codecs and repair read from SDP', V.negotiated.v !== '–' && V.protection.v !== '–', V.negotiated.v + ' | ' + V.protection.v + ' | ' + V.congestion.v);
+      check('server and Edge codec lists shown', V.serverCodecs.v !== '–' && V.serverCodecs.u === 'offered' && V.edgeCodecs.v !== '–', 'server ' + V.serverCodecs.v + ' (' + V.serverCodecs.u + ') | Edge ' + V.edgeCodecs.v + ' ' + V.edgeCodecs.u);
       check('bandwidth numbers present', V.down.v !== '–' && V.up.v !== '–', 'down ' + V.down.v + ' ' + V.down.u + ', up ' + V.up.v + ' ' + V.up.u + ', split ' + V.split.v);
       check('audio stats present', V.audioCodec.v !== '–', V.audioCodec.v + ', ' + V.audioBitrate.v + ' kb/s');
       check('input data channel rate', /msg\/s/.test(V.input.v), V.input.v);
@@ -373,6 +376,47 @@ try {
     await setSettings("s.net.bitrateCapMbps = 0; s.net.codec = 'auto'; s.net.stereo = false");
     if (p2.logs.length) console.log('page logs:', p2.logs.slice(0, 8));
     await p2.close();
+  }
+
+  if (run('codecs')) {
+    if (page) { await page.close(); page = null; }
+    const stream = async (query, pref) => {
+      await setSettings("s.net.codec = '" + pref + "'");
+      const p = await openPage(ORIGIN + '/loopback.html?clean=1' + query);
+      const s = await waitFor(async () => { const x = await summaryOf(p); return x.live && x.values && x.values.codecLong.v !== '–' && x.values.serverCodecs.v !== '–' ? x : null; }, 20000);
+      await sleep(4000);
+      const out = (await summaryOf(p)) || s;
+      await p.close();
+      return out;
+    };
+    const ids = (s) => (s && s.findings ? s.findings.map((f) => f.id) : []);
+    const av1 = await stream('', 'AV1');
+    const h265 = !!(av1 && /H.265/.test(av1.values.edgeCodecs.v));
+    console.log('   Edge takes these codecs in WebRTC:', av1 && av1.values.edgeCodecs.v);
+    check('preferred AV1 is used when the server offers it', av1 && /AV1/.test(av1.values.codecLong.v) && !ids(av1).some((i) => /^codec|h265/.test(i)), av1 && { codec: av1.values.codecLong.v, server: av1.values.serverCodecs.v, findings: ids(av1) });
+
+    const miss = await stream('&codec=H264&only=1', 'AV1');
+    const f = miss && miss.findings && miss.findings.find((x) => x.id === 'codecmissing');
+    check('tip explains a server that does not offer the preferred codec', !!f && /H.264/.test(miss.values.codecLong.v), f ? f.title + '. ' + f.body : miss && { codec: miss.values.codecLong.v, findings: ids(miss) });
+
+    const hv = await stream('', 'H265');
+    if (h265) {
+      check('with the H.265 switch, Edge lists H.265 and the stream asks for it', /H.265/.test(hv.values.edgeCodecs.v) && !ids(hv).includes('h265off'), hv && { codec: hv.values.codecLong.v, edge: hv.values.edgeCodecs.v, decoder: hv.values.decType.v + ' ' + hv.values.decType.u, findings: ids(hv) });
+      console.log('   H.265 stream:', hv && hv.values.codecLong.v, '|', hv && hv.values.decType.v, hv && hv.values.engine.v);
+    } else {
+      const t = hv && hv.findings && hv.findings.find((x) => x.id === 'h265off');
+      check('without the switch, the tip says H.265 is turned off in Edge', !!t && hv.values.edgeCodecs.u === 'H.265 off', t ? t.title + ' | Edge ' + hv.values.edgeCodecs.v : hv && { findings: ids(hv), notes: hv.notes });
+    }
+
+    const opt = await openPage('chrome-extension://' + extId + '/options/options.html#network', { width: 1280, height: 900 });
+    await sleep(4000);
+    const cell = await opt.eval('(() => { const c = [...document.querySelectorAll("#codecChoices input")].find((i) => i.value === "H265").closest("label").querySelector(".v").textContent.trim(); return { cell: c, help: !document.getElementById("h265Help").hidden }; })()');
+    check('settings show the H.265 status for this Edge', h265 ? cell.cell === 'Hardware' && !cell.help : cell.cell === 'Off in Edge' && cell.help, cell);
+    await opt.eval('document.getElementById("h265Help").scrollIntoView({ block: "center" }); true');
+    await sleep(500);
+    console.log('shot', await opt.shot(h265 ? 'options-h265-on' : 'options-h265-off'));
+    await opt.close();
+    await setSettings("s.net.codec = 'auto'");
   }
 
   if (run('iframe')) {
